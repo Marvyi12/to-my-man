@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>just for you</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght=1,500;1,700&family=Quicksand:wght=500;700&family=Dancing+Script:wght=600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #2b0f54 0%, #ab125a 50%, #ff758f 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* الصفحة الأولى: تاريخ الدخول */
+        .bg-celebration {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden; z-index: 0; pointer-events: none;
+        }
+        .bg-celebration::before {
+            content: "🎉   🎁   🎂   ✨   💕   🎂   🎉   🎁   💕   ✨   🎂   🎁   🎉";
+            position: absolute;
+            width: 150%; height: 150%; top: -25%; left: -25%;
+            font-size: 2.5rem; line-height: 4; letter-spacing: 50px;
+            opacity: 0.08; text-align: center; transform: rotate(-15deg);
+            color: #fff;
+        }
+
+        .container {
+            display: flex; width: 900px; height: 500px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 30px; overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+            z-index: 1; backdrop-filter: blur(8px);
+        }
+
+        .left-side { flex: 1; background-color: #ffffff; display: flex; justify-content: center; align-items: center; font-size: 9rem; user-select: none; animation: float 4s ease-in-out infinite; }
+        .right-side { flex: 1; background-color: #fff0f3; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px; text-align: center; }
+        .title { color: #ab125a; font-size: 1.3rem; margin-bottom: 30px; font-weight: bold; line-height: 1.5; text-transform: uppercase; letter-spacing: 1px; }
+        .date-input-group { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 25px; }
+        .date-field { height: 55px; border: 2px solid #ffccd5; border-radius: 15px; outline: none; font-size: 1.3rem; font-weight: bold; text-align: center; color: #ab125a; background-color: #ffffff; transition: all 0.3s ease; }
+        #day, #month { width: 65px; } #year { width: 110px; }
+        .date-field:focus { border-color: #ab125a; box-shadow: 0 5px 15px rgba(171, 18, 90, 0.2); }
+        .separator { font-size: 1.6rem; font-weight: bold; color: #ab125a; user-select: none; }
+        .submit-btn { width: 220px; padding: 14px; background: linear-gradient(135deg, #ab125a 0%, #ff758f 100%); color: white; border: none; border-radius: 15px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 8px 20px rgba(171, 18, 90, 0.3); }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(171, 18, 90, 0.4); }
+        .error-msg { color: #e63946; font-size: 0.95rem; margin-top: 15px; font-weight: bold; visibility: hidden; }
+
+        /* صفحة المفاجأة (الثانية) */
+        .success-page {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #2b0f54 0%, #ab125a 100%); justify-content: center; align-items: center;
+            z-index: 10; animation: fadeIn 0.6s ease forwards; overflow: hidden;
+        }
+        .love-letter-content { text-align: center; z-index: 2; padding: 0 20px; }
+        .success-page h1 { color: #ffffff; font-size: 4.2rem; font-weight: bold; letter-spacing: 3px; margin-bottom: 15px; text-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .love-text { font-family: 'Playfair Display', serif; font-style: italic; color: #ffbcda; font-size: 2.8rem; margin-top: 10px; text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3); }
+
+        /* أزرار التنقل العامة */
+        .nav-btn {
+            position: absolute; right: 80px; bottom: 60px; padding: 14px 35px;
+            background: linear-gradient(135deg, #ff758f 0%, #ff4d6d 100%); color: #ffffff; border: none;
+            border-radius: 50px; font-size: 1.1rem; font-weight: bold;
+            cursor: pointer; box-shadow: 0 5px 20px rgba(255, 117, 143, 0.4);
+            transition: all 0.3s ease; z-index: 25; 
+        }
+        .nav-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(255, 117, 143, 0.6); }
+
+        /* صفحة السؤال (الثالثة) */
+        .question-page {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #3d1466 0%, #1a052e 100%); 
+            flex-direction: column; justify-content: center; align-items: center;
+            z-index: 20; animation: fadeIn 0.8s ease forwards;
+        }
+
+        .q-emoji { position: absolute; font-size: 2.8rem; opacity: 0.25; user-select: none; pointer-events: none; z-index: 1; }
+        .e1 { top: 15%; left: 15%; } .e2 { top: 12%; right: 20%; } .e3 { top: 40%; left: 8%; } .e4 { top: 35%; right: 10%; }
+        .e5 { bottom: 15%; left: 18%; } .e6 { bottom: 12%; right: 15%; } .e7 { bottom: 42%; right: 25%; } .e8 { top: 38%; left: 23%; }
+
+        .q-title { font-family: 'Playfair Display', serif; font-style: italic; color: #ff758f; font-size: 3.8rem; font-weight: bold; margin-bottom: 15px; z-index: 2; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .q-sub { font-size: 2.2rem; font-weight: bold; color: #ffffff; margin-bottom: 40px; z-index: 2; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .btn-group { display: flex; gap: 25px; z-index: 22; }
+
+        .choice-btn { padding: 14px 50px; background: linear-gradient(135deg, #ab125a 0%, #ff758f 100%); color: #ffffff; border: none; border-radius: 50px; font-size: 1.2rem; font-weight: bold; cursor: pointer; box-shadow: 0 5px 15px rgba(171, 18, 90, 0.4); transition: all 0.3s ease; }
+        .choice-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(171, 18, 90, 0.6); }
+
+        /* صفحة الزعل (No) */
+        .sad-page {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #4a0e17 0%, #1f0307 100%); justify-content: center; align-items: center;
+            z-index: 30; animation: fadeIn 0.4s ease forwards; overflow: hidden;
+        }
+        .sad-bg-emojis { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 1; }
+        .sad-bg-emojis::before { content: "😢  😡  💔  🥺  😤  😿  😢  😡  💔  🥺  😤"; position: absolute; width: 140%; height: 140%; top: -20%; left: -20%; font-size: 3rem; line-height: 3.5; letter-spacing: 40px; opacity: 0.15; word-wrap: break-word; text-align: center; animation: softShake 4s ease-in-out infinite; color: #ff4d6d; }
+        .sad-text { font-size: 3.2rem; font-weight: bold; color: #ff4d6d; z-index: 2; text-align: center; text-shadow: 0 2px 15px rgba(0,0,0,0.6); }
+
+        /* صفحة الفرح (Yes) */
+        .happy-page {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1a3c40 0%, #1d1a39 100%); justify-content: center; align-items: center;
+            z-index: 40; animation: fadeIn 0.6s ease forwards; overflow: hidden;
+        }
+        .happy-text { font-family: 'Playfair Display', serif; font-style: italic; font-size: 4.5rem; font-weight: bold; color: #ff758f; z-index: 2; text-align: center; text-shadow: 0 4px 20px rgba(255, 117, 143, 0.4); }
+
+        /* صفحة عيد الميلاد (الكانفاس الكامل) */
+        .birthday-page {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0f051d; z-index: 50; overflow: hidden;
+        }
+        .birthday-page canvas {
+            display: block; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1;
+        }
+        .font-loader { font-family: 'Dancing Script', cursive; position: absolute; visibility: hidden; opacity: 0; }
+
+        /* منطقة لعبة القفل والمفتاح */
+        .lock-game-container {
+            display: none; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); width: 100%; max-width: 500px;
+            text-align: center; z-index: 100; animation: fadeIn 0.5s ease;
+        }
+        .game-instruction {
+            font-size: 1.6rem; font-weight: bold; color: #ffffff;
+            margin-bottom: 40px; text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+            padding: 0 15px; transition: color 0.3s ease;
+        }
+        .game-zone {
+            position: relative; width: 100%; height: 250px;
+            display: flex; justify-content: space-between; align-items: center; padding: 0 60px;
+        }
+        .game-element {
+            font-size: 4.5rem; user-select: none; cursor: grab;
+            display: inline-block;
+        }
+        .game-element:active { cursor: grabbing; }
+        #lockTarget { 
+            cursor: default; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5)); 
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+        #dragKey { filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5)); touch-action: none; position: relative; z-index: 101; }
+
+        /* صفحة المقلب Are You Ready */
+        .ready-page {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1f0323 0%, #0a010c 100%); flex-direction: column; justify-content: center;
+            align-items: center; z-index: 60; animation: fadeIn 0.6s ease forwards;
+        }
+        #readyMsg { color: #ff4d6d; font-weight: bold; margin-bottom: 20px; font-size: 1.5rem; height: 30px; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+
+        /* صفحة الجواب والظرف */
+        .final-letter-page {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #3d0c23 0%, #14020a 100%);
+            justify-content: center; align-items: center; z-index: 70; overflow: hidden;
+            transition: background 0.5s ease;
+        }
+        .envelope-wrapper { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 80; }
+        .envelope { font-size: 9rem; cursor: pointer; transition: transform 0.4s ease; filter: drop-shadow(0 10px 25px rgba(0,0,0,0.4)); }
+        .envelope:hover { transform: scale(1.1) rotate(2deg); }
+        
+        .letter-content {
+            display: none; width: 85%; max-width: 700px; height: 80vh;
+            background: #ffffff; border-radius: 25px; padding: 45px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5); overflow-y: auto;
+            position: relative; 
+            text-align: left; 
+            direction: ltr;    
+            scroll-behavior: smooth;
+            transition: background 0.5s ease, box-shadow 0.5s ease;
+        }
+        
+        /* تأثير التلاشي عند السكرول */
+        .letter-content p {
+            font-size: 1.25rem; line-height: 2; color: #333333; margin-bottom: 30px;
+            opacity: 0; transform: translateY(30px); 
+            transition: opacity 1.2s ease, transform 1.2s ease, color 0.5s ease;
+            text-align: left; 
+        }
+        .letter-content p.revealed { opacity: 1; transform: translateY(0); }
+        
+        .letter-content h3 { font-family: 'Dancing Script', cursive; font-size: 3rem; color: #ab125a; margin-bottom: 35px; text-align: left; direction: ltr; transition: color 0.5s ease; }
+
+        /* زر Next المضاف بداخل الرسالة */
+        .letter-next-btn {
+            display: none; width: 180px; padding: 12px;
+            background: linear-gradient(135deg, #ab125a 0%, #ff758f 100%); color: white; border: none;
+            border-radius: 15px; font-size: 1.1rem; font-weight: bold;
+            cursor: pointer; margin: 40px auto 10px auto; text-align: center;
+            transition: all 0.3s ease; box-shadow: 0 5px 15px rgba(171, 18, 90, 0.4);
+            opacity: 0; transform: translateY(20px);
+        }
+        .letter-next-btn.revealed { display: block; opacity: 1; transform: translateY(0); animation: fadeIn 1s ease forwards; }
+        .letter-next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(171, 18, 90, 0.6); }
+
+        /* زر الدارك مود الفخم */
+        .dark-mode-toggle {
+            position: absolute; top: 25px; right: 25px;
+            font-size: 1.6rem; cursor: pointer; user-select: none;
+            z-index: 90; background: rgba(255,255,255,0.1);
+            width: 45px; height: 45px; display: none;
+            justify-content: center; align-items: center; border-radius: 50%;
+            transition: all 0.3s ease; color: #ffffff;
+        }
+        .dark-mode-toggle:hover { transform: scale(1.1); background: rgba(255,255,255,0.2); }
+
+        /* ستايل الدارك مود للصفحة الأخيرة والزرار */
+        .final-letter-page.dark { background: radial-gradient(circle, #161616 0%, #000000 100%); }
+        .final-letter-page.dark .letter-content { background: #1e1e1e; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+        .final-letter-page.dark .letter-content p { color: #dddddd; }
+        .final-letter-page.dark .letter-content h3 { color: #ff758f; }
+
+        /* الصفحة النهائية */
+        .closing-page {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #2b0f54 0%, #ab125a 100%);
+            flex-direction: column; justify-content: center; align-items: center;
+            z-index: 120; animation: fadeIn 1s ease forwards; text-align: center; padding: 20px;
+            direction: ltr; 
+        }
+        .closing-text {
+            font-family: 'Playfair Display', serif; font-style: italic;
+            font-size: 3rem; font-weight: bold; color: #ffffff;
+            text-shadow: 0 0 20px rgba(255, 117, 143, 0.6);
+            line-height: 1.6; max-width: 800px; animation: softGlow 3s ease-in-out infinite alternate;
+        }
+
+        .side-cat-img { position: absolute; bottom: 8%; max-width: 280px; height: auto; mix-blend-mode: multiply; z-index: 1; user-select: none; pointer-events: none; }
+        .cat-left { left: 5%; animation: softFloatLeft 4s ease-in-out infinite; }
+        .cat-right { right: 5%; animation: softFloatRight 4s ease-in-out infinite; }
+
+        @keyframes softFloatLeft { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+        @keyframes softFloatRight { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-12px) rotate(-2deg); } }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-15px); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        @keyframes softShake { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(5px, 5px) rotate(1deg); } }
+        @keyframes softGlow { from { text-shadow: 0 0 15px rgba(255, 117, 143, 0.4); } to { text-shadow: 0 0 35px rgba(255, 117, 143, 0.8); } }
+
+        @media (max-width: 768px) {
+            .container { flex-direction: column; height: auto; width: 95%; margin: 20px; }
+            .left-side { padding: 20px; font-size: 6rem; }
+            .side-cat-img { max-width: 150px; bottom: 5%; }
+            .success-page h1, .q-title { font-size: 2.5rem; }
+            .love-text, .q-sub { font-size: 1.6rem; }
+            .sad-text { font-size: 2rem; } .happy-text { font-size: 3rem; }
+            .nav-btn { right: 50%; transform: translateX(50%); bottom: 30px; width: 80%; text-align: center; }
+            .nav-btn:hover { transform: translateX(50%) translateY(-2px); }
+            .btn-group { flex-direction: column; gap: 15px; width: 80%; }
+            .choice-btn { width: 100%; text-align: center; }
+            .game-instruction { font-size: 1.2rem; }
+            .game-element { font-size: 3.5rem; }
+            .letter-content { width: 92%; padding: 25px; }
+            .dark-mode-toggle { top: 15px; right: 15px; }
+            .closing-text { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- عنصر الصوت المحدث ليتم التحكم فيه بالترتيب عبر الجافا سكريبت -->
+    <audio id="bgMusic"></audio>
+
+    <div class="bg-celebration" id="firstPageBg"></div>
+
+    <div class="container" id="mainContainer">
+        <div class="left-side">🎂</div>
+        <div class="right-side">
+            <div class="title">enter the day we started talking<br>(on telegram)</div>
+            <div class="date-input-group" id="inputWrapper">
+                <input type="text" id="day" class="date-field" placeholder="XX" maxlength="2" oninput="moveNext(this, 'month')">
+                <span class="separator">\</span>
+                <input type="text" id="month" class="date-field" placeholder="X" maxlength="2" oninput="moveNext(this, 'year')">
+                <span class="separator">\</span>
+                <input type="text" id="year" class="date-field" placeholder="XXXX" maxlength="4">
+            </div>
+            <button class="submit-btn" onclick="checkDate()">Open</button>
+            <div class="error-msg" id="errorMsg">Wrong date, try again! 🤦🏻‍♀️</div>
+        </div>
+    </div>
+
+    <div class="success-page" id="successPage">
+        <img src="fc8cc4ceccce828b73b55f474db61f4d.jpg" class="side-cat-img cat-right" alt="">
+        <div class="love-letter-content">
+            <h1>22 \ 03 \ 2026</h1>
+            <div class="love-text">the day everything started</div>
+        </div>
+        <img src="81d4d9ec698404f47b109e3486b31e70.jpg" class="side-cat-img cat-left" alt="">
+        <button class="nav-btn" onclick="showPage('questionPage')">Continue</button>
+    </div>
+
+    <div class="question-page" id="questionPage">
+        <div class="q-emoji e1">🎉</div>
+        <div class="q-emoji e2">🎁</div>
+        <div class="q-emoji e3">🎁</div>
+        <div class="q-emoji e4">🎉</div>
+        <div class="q-emoji e5">🎉</div>
+        <div class="q-emoji e6">🎁</div>
+        <div class="q-emoji e7">🎉</div>
+        <div class="q-emoji e8">🎁</div>
+        
+        <div class="q-title">First ❤️</div>
+        <div class="q-sub">Are you happy with me?</div>
+        
+        <div class="btn-group">
+            <button class="choice-btn" onclick="showPage('happyPage')">Yes</button>
+            <button class="choice-btn" onclick="showPage('sadPage')">No</button>
+        </div>
+    </div>
+
+    <div class="sad-page" id="sadPage">
+        <div class="sad-bg-emojis"></div>
+        <div class="sad-text">This is not the answer 😡</div>
+        <button class="nav-btn" onclick="showPage('questionPage')">Back</button>
+    </div>
+
+    <div class="happy-page" id="happyPage">
+        <div class="happy-text">I knew it 😌🌹</div>
+        <button class="nav-btn" onclick="startBirthdayPage()">Continue</button>
+    </div>
+
+    <div class="birthday-page" id="birthdayPage">
+        <div class="font-loader">my man</div>
+        <canvas id="birthdayCanvas"></canvas>
+        
+        <div class="lock-game-container" id="lockGame">
+            <div class="game-instruction" id="gameText">Drag the key to the lock to unlock your next surprise! 🗝️✨</div>
+            <div class="game-zone">
+                <div class="game-element" id="dragKey">🔑</div>
+                <div class="game-element" id="lockTarget">🔒</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ready-page" id="readyPage">
+        <h2 style="font-size: 3.5rem; color: #ff4d6d; margin-bottom: 20px; text-shadow: 0 4px 15px rgba(0,0,0,0.4);">Are you ready?</h2>
+        <div id="readyMsg"></div>
+        <div style="display: flex; gap: 25px;">
+            <button class="choice-btn" onclick="showPage('finalLetterPage')">Yes</button>
+            <button class="choice-btn" onclick="readyNo()">No</button>
+        </div>
+    </div>
+
+    <div class="final-letter-page" id="finalLetterPage">
+        <div class="dark-mode-toggle" id="darkModeBtn" onclick="toggleDarkMode()">🌙</div>
+
+        <div class="envelope-wrapper" id="envWrapper">
+            <div class="envelope" onclick="revealTextWithScroll()">✉️</div>
+            <p style="margin-top: 20px; color: #ff758f; font-weight: bold; font-size: 1.2rem; text-shadow: 0 2px 5px rgba(0,0,0,0.5);">Click the envelope to open it 🌸</p>
+        </div>
+        
+        <div class="letter-content" id="letterBox">
+            <h3>To My Man..</h3>
+            <p>حبيبي، كل سنة وأنت طيب وعقبال 100 سنة وأنت مع أحبابك.. احم.</p>
+            <p>So I just wanted to mention a few things. These past 3 and a half months were really something to me. You just appeared from a very random group chat, and haha, you were different.</p>
+            <p>You knew how to bring joy and happiness to my heart. You helped me a lot with moving on from old toxic relationships, and you motivate me a lot. You knew how to reach me and understand me in a way no one else could do. You are very special to me and precious.</p>
+            <p>مضغطش عليا بأي مشاعر أو كلام. When you told me that I don't have to reply with long messages 'cause you know I can't express my feelings well... man, I love you so much. How lucky I am just to have you by my side. My words would never be enough to express how grateful I am and happy to be with you, my beloved man.</p>
+            <p>When I am مش قادره أرد على حد، I run straight to you because when I'm talking to you, I feel comfortable and I just can be myself with you. Thank you for giving me that comfort. I love hearing you talk about the things you love and your experiences, and I love watching the same things that you like.</p>
+            <p>I love how you treat me and take care of me, and sometimes I just want to be in your arms and talk to you about random things for hours. I want to hug you tightly and hear your heart beating.</p>
+            <p>I do care about your health and your studies 'cause I want you to be happy and achieve what you like and see you in a better place, and I will be here to support you.</p>
+            <p>You are the world to me and I want nothing but you. When I think of you through the day and remember our moments, I smile instantly. I love the small moments between us and I hope they last forever. Yeah, sometimes I get annoyed by you teasing me, but I really love who you are and how you tease me.</p>
+            <p>I love everything about you, even when you overthink like when you blocked me. I think it's really cute that you actually care, and I want to comfort you and sayno worries honey, I adore you and I'm not leaving you.</p>
+            <p>Anytime you feel tired, overwhelmed, exhausted, insecure, excited, happy, or just want to talk about some weird theory, just come to me and I will always be here for you. I will listen to you and try my best to be your refuge, and as your girlfriend, I really want to give you the treatment you deserve.</p>
+            <p>I hope your days are filled with happiness and good news. سنة سعيدة حلوى. 💚</p>
+            
+            <button class="letter-next-btn" id="finalNextBtn" onclick="showPage('closingPage')">Next</button>
+        </div>
+    </div>
+
+    <div class="closing-page" id="closingPage">
+        <div class="closing-text">
+            I hope this made you happy, bye. I love you. 🌹
+        </div>
+    </div>
+
+    <script>
+        // مصفوفة تحتوي على روابط البث المباشر للأغاني لضمان عملها فوراً على جيت هاب
+        const playlist = [
+            "https://pub-c5e31b5cdafb419a86a69d5d340a955c.r2.dev/Mitski%20-%20My%20Love%20Mine%20All%20Mine.mp3",
+            "https://pub-c5e31b5cdafb419a86a69d5d340a955c.r2.dev/TV%20Girl%20-%20Lovers%20Rock.mp3"
+        ];
+        let currentTrackIndex = 0;
+        const music = document.getElementById('bgMusic');
+
+        // وظيفة لتشغيل الأغنية الحالية بناءً على المؤشر
+        function playCurrentTrack() {
+            music.src = playlist[currentTrackIndex];
+            music.play().catch(error => {
+                console.log("Audio playback delayed or requires interaction:", error);
+            });
+        }
+
+        // عند انتهاء الأغنية الحالية، ينتقل للأغنية التالية بشكل تلقائي وإذا انتهت القائمة يعيد من الأول
+        music.onended = function() {
+            currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
+            playCurrentTrack();
+        };
+
+        function showPage(pageId) {
+            document.querySelectorAll('.success-page, .question-page, .sad-page, .happy-page, .birthday-page, .ready-page, .final-letter-page, .container, .closing-page').forEach(p => p.style.display = 'none');
+            const target = document.getElementById(pageId);
+            target.style.display = 'flex';
+        }
+
+        function moveNext(current, nextFieldId) {
+            current.value = current.value.replace(/[^0-9]/g, '');
+            if (current.value.length === current.maxLength) document.getElementById(nextFieldId).focus();
+        }
+
+        function checkDate() {
+            const d = document.getElementById('day').value;
+            const m = document.getElementById('month').value;
+            const y = document.getElementById('year').value;
+            if (parseInt(d) === 22 && parseInt(m) === 3 && parseInt(y) === 2026) {
+                document.getElementById('mainContainer').style.display = 'none';
+                document.getElementById('firstPageBg').style.display = 'none';
+                showPage('successPage');
+            } else {
+                const err = document.getElementById('errorMsg');
+                err.style.visibility = 'visible';
+                document.getElementById('inputWrapper').style.animation = 'shake 0.3s ease';
+            }
+        }
+
+        function readyNo() {
+            const msg = document.getElementById('readyMsg');
+            msg.innerText = "Nah try the other button 😣";
+            setTimeout(() => { msg.innerText = ""; }, 2000);
+        }
+
+        function toggleDarkMode() {
+            const page = document.getElementById('finalLetterPage');
+            const btn = document.getElementById('darkModeBtn');
+            page.classList.toggle('dark');
+            btn.innerText = page.classList.contains('dark') ? "☀️" : "🌙";
+        }
+
+        function revealTextWithScroll() {
+            document.getElementById('envWrapper').style.display = 'none';
+            const letterBox = document.getElementById('letterBox');
+            letterBox.style.display = 'block';
+            document.getElementById('darkModeBtn').style.display = 'flex';
+            
+            // يبدأ تشغيل الـ Playlist فوراً من الأغنية الأولى عند فتح الظرف
+            playCurrentTrack();
+            
+            const paragraphs = letterBox.querySelectorAll('p');
+            
+            setTimeout(() => { if(paragraphs[0]) paragraphs[0].classList.add('revealed'); }, 200);
+            setTimeout(() => { if(paragraphs[1]) paragraphs[1].classList.add('revealed'); }, 600);
+
+            const observerOptions = {
+                root: letterBox,
+                rootMargin: '0px 0px -60px 0px',
+                threshold: 0.15
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            paragraphs.forEach(p => observer.observe(p));
+
+            const lastParagraph = paragraphs[paragraphs.length - 1];
+            if (lastParagraph) {
+                const nextBtnObserver = new IntersectionObserver((entries) => {
+                    if (entries[0].isIntersecting) {
+                        const btn = document.getElementById('finalNextBtn');
+                        btn.classList.add('revealed');
+                        nextBtnObserver.unobserve(lastParagraph);
+                    }
+                }, { root: letterBox, threshold: 0.8 });
+                nextBtnObserver.observe(lastParagraph);
+            }
+        }
+
+        // ==================== CANVAS CODE ====================
+        const canvas = document.getElementById('birthdayCanvas');
+        const ctx = canvas.getContext('2d');
+        let isCanvasRunning = false;
+        let isFirstCycleDone = false;
+
+        function startBirthdayPage() {
+            showPage('birthdayPage');
+            document.getElementById('birthdayPage').style.display = 'block'; 
+            isCanvasRunning = true;
+            isFirstCycleDone = false;
+            document.getElementById('lockGame').style.display = 'none';
+            resizeCanvas();
+            resetAnimation();
+            drawFrame();
+        }
+
+        function resizeCanvas() {
+            if (!isCanvasRunning) return;
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initLetters(); 
+            initDecorations();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        const row1Text = "HAPPY BIRTHDAY";
+        const row2Text = "TO YOU";
+
+        const letters = []; const rockets = []; const particles = []; const sparks = []; const decorItems = []; 
+        const decorEmojis = ['🎁', '🎉', '🌹', '🎂'];
+
+        let animState = 'launching'; let stateTimer = 0; let launchIndex = 0; let lastLaunchTime = 0; const launchDelay = 250; let messageAlpha = 0; 
+
+        function initDecorations() {
+            decorItems.length = 0; const margin = 120; const numItems = 20; 
+            for (let i = 0; i < numItems; i++) {
+                let x, y; const section = i % 4;
+                if (section === 0) { x = Math.random() * canvas.width; y = Math.random() * (margin - 30) + 30; }
+                else if (section === 1) { x = Math.random() * canvas.width; y = canvas.height - (Math.random() * (margin - 30) + 30); }
+                else if (section === 2) { x = Math.random() * (margin - 30) + 30; y = Math.random() * canvas.height; }
+                else { x = canvas.width - (Math.random() * (margin - 30) + 30); y = Math.random() * canvas.height; }
+                decorItems.push({
+                    emoji: decorEmojis[Math.floor(Math.random() * decorEmojis.length)],
+                    x: x, y: y, size: Math.random() * 12 + 22, rotation: (Math.random() - 0.5) * 0.3, swayOffset: Math.random() * Math.PI * 2, swaySpeed: 0.01 + Math.random() * 0.015
+                });
+            }
+        }
+
+        function initLetters() {
+            letters.length = 0; const fontSize = Math.min(canvas.width / 16, canvas.height / 11, 46);
+            ctx.font = `bold ${fontSize}px 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif`;
+            const row1Widths = []; let totalRow1Width = 0;
+            for (let i = 0; i < row1Text.length; i++) { const w = ctx.measureText(row1Text[i]).width; row1Widths.push(w); totalRow1Width += w + (i < row1Text.length - 1 ? 8 : 0); }
+            const row2Widths = []; let totalRow2Width = 0;
+            for (let i = 0; i < row2Text.length; i++) { const w = ctx.measureText(row2Text[i]).width; row2Widths.push(w); totalRow2Width += w + (i < row2Text.length - 1 ? 8 : 0); }
+
+            const startX1 = (canvas.width - totalRow1Width) / 2; const startX2 = (canvas.width - totalRow2Width) / 2;
+            const centerY = canvas.height / 2; const targetY1 = centerY - fontSize * 0.6; const targetY2 = centerY + fontSize * 0.8;
+            let globalSeqIndex = 0; let currentX = startX1;
+
+            for (let i = 0; i < row1Text.length; i++) {
+                const char = row1Text[i]; const charWidth = row1Widths[i];
+                if (char !== ' ') { letters.push({ id: globalSeqIndex++, char: char, targetX: currentX + charWidth / 2, targetY: targetY1, x: currentX + charWidth / 2, y: targetY1, visible: false, color: '#ff758f', balloonAlpha: 0, isFloating: false, swayOffset: Math.random() * Math.PI * 2, floatSpeed: 8 }); }
+                currentX += charWidth + 8;
+            }
+            currentX = startX2;
+            for (let i = 0; i < row2Text.length; i++) {
+                const char = row2Text[i]; const charWidth = row2Widths[i];
+                if (char !== ' ') { letters.push({ id: globalSeqIndex++, char: char, targetX: currentX + charWidth / 2, targetY: targetY2, x: currentX + charWidth / 2, y: targetY2, visible: false, color: '#ffcbd7', balloonAlpha: 0, isFloating: false, swayOffset: Math.random() * Math.PI * 2, floatSpeed: 8 }); }
+                currentX += charWidth + 8;
+            }
+        }
+
+        class Rocket {
+            constructor(targetLetter) {
+                this.target = targetLetter; this.x = targetLetter.targetX + (Math.random() - 0.5) * 60; this.y = canvas.height + 20;
+                this.tx = targetLetter.targetX; this.ty = targetLetter.targetY; const dx = this.tx - this.x; const dy = this.ty - this.y;
+                this.duration = 40 + Math.random() * 12; this.vx = dx / this.duration; this.vy = dy / this.duration; this.elapsed = 0; this.glowRadius = 6 + Math.random() * 4;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy; this.elapsed++;
+                if (Math.random() < 0.85) sparks.push(new RocketSpark(this.x, this.y));
+                if (this.y <= this.ty || this.elapsed >= this.duration) { this.explode(); return false; }
+                return true;
+            }
+            draw() {
+                ctx.save(); const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.glowRadius);
+                grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.3, '#ff1493'); grad.addColorStop(1, 'rgba(255, 20, 147, 0)');
+                ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(this.x, this.y, this.glowRadius * 2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            }
+            explode() { 
+                this.target.visible = true; 
+                const particleCount = 45 + Math.floor(Math.random() * 15); 
+                for (let i = 0; i < particleCount; i++) particles.push(new ExplosionParticle(this.tx, this.ty)); 
+            }
+        }
+
+        class RocketSpark {
+            constructor(x, y) { this.x = x; this.y = y; this.vx = (Math.random() - 0.5) * 2; this.vy = Math.random() * 1.5 + 0.8; this.alpha = 1.0; this.decay = 0.02 + Math.random() * 0.02; this.size = Math.random() * 2.2 + 1.2; this.color = Math.random() < 0.5 ? '#ff1493' : '#ffd700'; }
+            update() { this.x += this.vx; this.y += this.vy; this.alpha -= this.decay; return this.alpha > 0; }
+            draw() { ctx.save(); ctx.globalAlpha = this.alpha; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fillStyle = this.color; ctx.fill(); ctx.restore(); }
+        }
+
+        class ExplosionParticle {
+            constructor(x, y) {
+                this.x = x; this.y = y; const angle = Math.random() * Math.PI * 2; const speed = Math.random() * 4.5 + 1.2;
+                this.vx = Math.cos(angle) * speed; this.vy = Math.sin(angle) * speed; this.alpha = 1; this.decay = 0.015 + Math.random() * 0.015;
+                this.gravity = 0.08; this.resistance = 0.97; this.size = Math.random() * 2.2 + 1.2;
+                const colors = ['#ff1493', '#ff69b4', '#ffb6c1', '#ffd700', '#ffffff']; this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            update() { this.vx *= this.resistance; this.vy *= this.resistance; this.vy += this.gravity; this.x += this.vx; this.y += this.vy; this.alpha -= this.decay; return this.alpha > 0; }
+            draw() { if (Math.random() < 0.1 && this.alpha > 0.2) return; ctx.save(); ctx.globalAlpha = this.alpha; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fillStyle = this.color; ctx.fill(); ctx.restore(); }
+        }
+
+        function drawBackgroundDecorations() {
+            decorItems.forEach(item => {
+                ctx.save(); item.swayOffset += item.swaySpeed; const currentY = item.y + Math.sin(item.swayOffset) * 6; const currentAngle = item.rotation + Math.cos(item.swayOffset) * 0.05;
+                ctx.globalAlpha = 0.25; ctx.font = `${item.size}px Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.translate(item.x, currentY); ctx.rotate(currentAngle); ctx.fillText(item.emoji, 0, 0); ctx.restore();
+            });
+        }
+
+        function drawBalloonAndLetter(letter, fontSize) {
+            ctx.save(); const x = letter.x; const y = letter.y; const bSize = fontSize * 0.45; const sway = Math.sin(letter.swayOffset) * 4; const balloonY = y - bSize * 2.2 + sway;
+            if (letter.balloonAlpha > 0) {
+                ctx.save(); ctx.globalAlpha = letter.balloonAlpha; ctx.beginPath(); ctx.moveTo(x, balloonY + bSize * 1.15); ctx.lineTo(x, y - fontSize * 0.45); ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)'; ctx.lineWidth = 1.2; ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x, balloonY + bSize * 1.05); ctx.lineTo(x - 4, balloonY + bSize * 1.15); ctx.lineTo(x + 4, balloonY + bSize * 1.15); ctx.closePath(); ctx.fillStyle = '#ff7eb6'; ctx.fill(); ctx.beginPath(); ctx.ellipse(x, balloonY, bSize * 0.8, bSize * 1.05, 0, 0, Math.PI * 2);
+                const radialGrad = ctx.createRadialGradient(x - bSize * 0.2, balloonY - bSize * 0.3, bSize * 0.1, x, balloonY, bSize * 1.05); radialGrad.addColorStop(0, '#ffffff'); radialGrad.addColorStop(0.3, '#ffc0cb'); radialGrad.addColorStop(1, '#ff8da1'); ctx.fillStyle = radialGrad; ctx.fill(); ctx.restore();
+            }
+            ctx.font = `bold ${fontSize}px 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif`; ctx.fillStyle = letter.color; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(letter.char, x, y); ctx.restore();
+        }
+
+        function resetAnimation() {
+            animState = 'launching'; launchIndex = 0; lastLaunchTime = Date.now(); rockets.length = 0; particles.length = 0; sparks.length = 0; messageAlpha = 0; initLetters(); initDecorations();
+        }
+
+        let nextFloatIndex = 0; let lastFloatTime = 0; const floatSequenceDelay = 120; 
+
+        function updateAnimation() {
+            const now = Date.now();
+            if (animState === 'launching') {
+                if (launchIndex < letters.length) { if (now - lastLaunchTime > launchDelay) { rockets.push(new Rocket(letters[launchIndex])); launchIndex++; lastLaunchTime = now; } }
+                else if (rockets.length === 0) { animState = 'holding_text'; stateTimer = now; }
+            }
+            if (animState === 'holding_text' && now - stateTimer > 1800) { animState = 'fading_balloons'; stateTimer = now; }
+            if (animState === 'fading_balloons') {
+                let allBalloonsReady = true; letters.forEach(letter => { if (letter.balloonAlpha < 1) { letter.balloonAlpha += 0.05; allBalloonsReady = false; } });
+                if (allBalloonsReady) { animState = 'floating'; nextFloatIndex = 0; lastFloatTime = now; }
+            }
+            if (animState === 'floating') {
+                if (nextFloatIndex < letters.length && now - lastFloatTime > floatSequenceDelay) { letters[nextFloatIndex].isFloating = true; nextFloatIndex++; lastFloatTime = now; }
+                let allGone = true; letters.forEach(letter => { if (letter.isFloating) letter.y -= letter.floatSpeed; letter.swayOffset += 0.04; letter.x = letter.targetX + Math.sin(letter.swayOffset) * 4; if (letter.y > -100) allGone = false; });
+                if (allGone) { animState = 'showing_message'; stateTimer = now; messageAlpha = 0; }
+            }
+            if (animState === 'showing_message') {
+                const elapsed = now - stateTimer;
+                if (elapsed < 1500) messageAlpha = elapsed / 1500; else if (elapsed < 5000) messageAlpha = 1; else if (elapsed < 6500) messageAlpha = 1 - (elapsed - 5000) / 1500;
+                else { isFirstCycleDone = true; animState = 'waiting_for_reset'; stateTimer = now; }
+            }
+            if (animState === 'waiting_for_reset' && isFirstCycleDone) {
+                document.getElementById('lockGame').style.display = 'block'; setupDragAndDrop();
+            }
+        }
+
+        function drawFrame() {
+            if (!isCanvasRunning) return; ctx.fillStyle = '#0f051d'; ctx.fillRect(0, 0, canvas.width, canvas.height); drawBackgroundDecorations(); updateAnimation();
+            sparks.forEach((s, idx) => { if (s.update()) s.draw(); else sparks.splice(idx, 1); });
+            rockets.forEach((r, idx) => { if (r.update()) r.draw(); else rockets.splice(idx, 1); });
+            particles.forEach((p, idx) => { if (p.update()) p.draw(); else particles.splice(idx, 1); });
+            const fontSize = Math.min(canvas.width / 16, canvas.height / 11, 46);
+            if (animState !== 'showing_message' && animState !== 'waiting_for_reset') { letters.forEach(letter => { if (letter.visible) drawBalloonAndLetter(letter, fontSize); }); }
+            if (animState === 'showing_message' && messageAlpha > 0) {
+                ctx.save(); ctx.globalAlpha = messageAlpha; const msgFontSize = Math.min(canvas.width / 6, canvas.height / 4, 120);
+                ctx.font = `italic bold ${msgFontSize}px 'Dancing Script', cursive, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                
+                ctx.shadowColor = "#ff4d6d";
+                ctx.shadowBlur = 30;
+                ctx.fillStyle = '#ffffff'; 
+                ctx.fillText("my sweet boy", canvas.width / 2, canvas.height / 2 - 20); 
+                ctx.restore();
+            }
+            requestAnimationFrame(drawFrame);
+        }
+
+        // ==================== LOCK GAME LOGIC ====================
+        let lockAttempts = 0;
+
+        function setupDragAndDrop() {
+            const key = document.getElementById('dragKey'); const lock = document.getElementById('lockTarget'); const txt = document.getElementById('gameText');
+            if (!key || key.dataset.dragInitialized) return;
+            key.dataset.dragInitialized = "true";
+            let active = false; let currentX, currentY, initialX, initialY; let xOffset = 0, yOffset = 0;
+
+            document.addEventListener("touchstart", dragStart, {passive: false}); document.addEventListener("touchend", dragEnd); document.addEventListener("touchmove", drag, {passive: false});
+            document.addEventListener("mousedown", dragStart); document.addEventListener("mouseup", dragEnd); document.addEventListener("mousemove", drag);
+
+            function dragStart(e) {
+                if (e.target === key) { active = true; if (e.type === "touchstart") { initialX = e.touches[0].clientX - xOffset; initialY = e.touches[0].clientY - yOffset; } else { initialX = e.clientX - xOffset; initialY = e.clientY - yOffset; } }
+            }
+
+            function dragEnd() {
+                if (!active) return; active = false; const keyRect = key.getBoundingClientRect(); const lockRect = lock.getBoundingClientRect();
+                const isOverlapping = !(keyRect.right < lockRect.left || keyRect.left > lockRect.right || keyRect.bottom < lockRect.top || keyRect.top > lockRect.bottom);
+                if (isOverlapping) {
+                    if (lockAttempts === 0) {
+                        lockAttempts = 1; lock.style.transform = "translate(-180px, -40px) scale(0.9)";
+                        txt.innerHTML = "Oops! Try again... 😜"; txt.style.color = "#e63946";
+                    } else if (lockAttempts === 1) {
+                        lock.innerHTML = "🔓"; key.style.display = "none"; txt.innerHTML = "Unlocked! 🎉"; txt.style.color = "#2a9d8f";
+                        setTimeout(() => { isCanvasRunning = false; showPage('readyPage'); }, 800);
+                        document.removeEventListener("mousedown", dragStart); document.removeEventListener("mousemove", drag);
+                    }
+                }
+            }
+
+            function drag(e) {
+                if (active) { e.preventDefault(); if (e.type === "touchmove") { currentX = e.touches[0].clientX - initialX; currentY = e.touches[0].clientY - initialY; } else { currentX = e.clientX - initialX; currentY = e.clientY - initialY; } xOffset = currentX; yOffset = currentY; key.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`; }
+            }
+        }
+    </script>
+</body>
+</html>
